@@ -38,7 +38,7 @@ export const RIDER = secsOf(RIDES) > secsOf(RUNS);
 export const FOCUS = RIDER ? RIDES : RUNS;
 export const powerOf = (a) => a.np_w ?? a.avg_power_w ?? null;
 
-// ---------- load model (Performance DNA) ----------
+// ---------- load model (Fitness and form) ----------
 const maxHr = Math.max(0, ...ACTS.map((a) => a.max_hr ?? 0));
 export const THRESHOLD_HR = maxHr ? Math.round(0.9 * maxHr) : null;
 export const MAX_HR = maxHr || null;
