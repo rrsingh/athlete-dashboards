@@ -4,7 +4,7 @@ All files go in `data/`. CSV files have a header row and use a comma. Put quotes
 
 ## activities.csv (required)
 
-`date,sport,name,minutes,km,avg_hr,max_hr,elevation_m,load,start_time,splits,avg_power,np,avg_cadence,best_5s,best_1min,best_5min,best_20min,best_60min,power_zones`
+`date,sport,name,minutes,km,avg_hr,max_hr,elevation_m,load,start_time,splits,avg_power,np,avg_cadence,best_5s,best_1min,best_5min,best_20min,best_60min,power_zones,rpe,feel`
 
 | Column | Format |
 |---|---|
@@ -22,6 +22,8 @@ All files go in `data/`. CSV files have a header row and use a comma. Put quotes
 | `avg_cadence` | rides only: average cadence in rpm |
 | `best_5s`, `best_1min`, `best_5min`, `best_20min`, `best_60min` | rides only: the highest average power in watts held for that long inside the ride |
 | `power_zones` | rides only: seconds in Z1 to Z7, seven numbers separated by a vertical bar. Leave empty if the app uses other zones |
+| `rpe` | the athlete's own rating of how hard it was, 1 to 10. Never work it out from other numbers |
+| `feel` | how the athlete felt, 1 to 5, 5 is best |
 
 A ride without a power meter needs none of the power columns. It still counts for distance, time, speed, heart rate and cadence, and is left out of every power number.
 
@@ -86,7 +88,8 @@ With planned sessions in the current week or later, the Today dashboard gets a "
 
 The template's own rules of thumb are at the top of `lib/compare.mjs`:
 
-- A ride, run or swim without an `intensity` counts as hard from 70 load per hour (30 minutes or longer) or from 150 load in total. The page marks these with an asterisk. Without a load, and for strength and other sports, the effort stays unknown and is never flagged as hard.
+- A ride, run or swim without an `intensity` counts as hard from 70 load per hour (30 minutes or longer) or from 150 load in total, and as moderate from 50 load per hour. The page marks these with an asterisk. Without a load, and for strength and other sports, the effort stays unknown and is never flagged as hard.
+- A finished session is judged by what happened, not by the plan: hard from an `rpe` of 7, moderate from 5. Without an `rpe`, rides, runs and swims use the estimate above, and strength stays unrated. A hard session yesterday or today is checked against the next day.
 - Flagged: two hard days in a row, two hard sessions on one day, one source hard while another says easy or rest, and weeks more than 30% above the load that holds current fitness (7 x CTL).
 - Expected fitness uses the usual 42-day model. It is left out when a session has no load.
 - Without a `ctl` in `daily.csv`, current fitness is estimated from the load of the sessions in `activities.csv`. That needs 120 days of history, and the page calls it an estimate.
