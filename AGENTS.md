@@ -92,6 +92,7 @@ Stride (stride.is) has its own connector, `https://api.stride.is/mcp`, included 
 | File | Tool |
 |---|---|
 | `activities.csv` | `list_activities` for the whole period. A long answer is saved to a file: convert it with a script |
+| `rpe`, `feel`, only if SCHEMA.md lists them | `list_activities`, when the athlete logged them. Otherwise leave them empty |
 | power, cadence and best power columns | `get_activity` with `detail: custom`, one ride at a time |
 | `profile.json`: `ftp_history` | `list_metrics` with type `FTP` |
 | `profile.json`: `plan` | `list_activities` with an end date in the future |
@@ -99,8 +100,18 @@ Stride (stride.is) has its own connector, `https://api.stride.is/mcp`, included 
 
 Set `activity_source` and `data_source` to `Stride` in `profile.json`.
 
-- **Garmin sessions are missing.** Garmin does not let Stride pass them to an AI. `list_activities` leaves them out, and an empty stretch does not mean the athlete did not ride. `get_power_curve` still counts them, so compare its activity ids and hours with the list, and tell the athlete what is missing. A Garmin export fills the gap.
+- **Garmin sessions are missing.** Garmin does not let Stride pass them to an AI. `list_activities` leaves them out, and an empty stretch does not mean the athlete did not ride. `get_power_curve` still counts them, so compare its activity ids and hours with the list, and tell the athlete what is missing. [Garmin's own data](#using-garmins-personal-api) fills the gap.
 - **Times look like UTC but are not.** `started_at` ends in `Z`, but holds the time in the time zone of the athlete's Stride profile. Check one FIT file, and correct rides from trips to other time zones.
 - **Use moving time** for `minutes`, and leave out recordings of a few seconds.
 - **A past planned session without a recording** is not proof that it was skipped: it may have been recorded on a Garmin. Leave it out.
 - Fill `power_zones` only from the date of the stored FTP. If only some rides have best power values, leave those columns out of the year page, or it shows the wrong best of the year.
+
+## Using Garmin's Personal API
+
+For Garmin history that another source leaves out, and for sleep, HRV and resting heart rate. It is free. The athlete creates a key at https://connect.garmin.com/app/settings/personalApiToken and saves it as `GARMIN_PERSONAL_API_KEY` where the script runs. Never ask for the key in chat, print it or write it to a file. Use Garmin's client: `garmin-connect-personal-api-python`, Python 3.12 or newer. Only read.
+
+- **Remove duplicates by start time.** The same ride is often in Garmin and in the other source, and sometimes twice in Garmin. Treat overlapping recording times as one ride and compare in UTC (`startTimeGMT`).
+- **Take power from the original file.** The average power in Garmin's list leaves out missing readings, so it can read high. If a large part of a ride has no power, leave its power columns empty.
+- **`daily.csv`:** `get_daily_sleep_summaries`, `get_daily_hrv_summaries` and `get_daily_summaries`, 28 days at a time. A negative stress value means no reading. There is no readiness score, so leave `readiness` empty.
+- **Baselines** are your own average of the 60 days before. Tell the athlete so.
+- **Training load** is not in the same unit as in other apps. If you estimate it, match the scale of the main source and tell the athlete.
