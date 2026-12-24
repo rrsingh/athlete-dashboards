@@ -11,7 +11,7 @@ import { Galaxy } from "./galaxy.jsx";
 import { Ghost } from "./ghost.jsx";
 import { RIDER } from "./data.js";
 import { Power } from "./power.jsx";
-import { Dna } from "./dna.jsx";
+import { Form } from "./form.jsx";
 import { Soundwave } from "./soundwave.jsx";
 import { Cinema } from "./cinema.jsx";
 
@@ -122,7 +122,7 @@ function App() {
 
         <div className="widgets">
           {RIDER ? <Power i={4} /> : <Ghost i={4} />}
-          <Dna i={5} />
+          <Form i={5} />
           <Soundwave i={6} />
         </div>
         {(META.demo || META.garmin) && <p className="demo-note">{[META.demo && "Demo athlete, sample data", META.garmin && `Derived in part from Garmin ${META.device || "device"} data`].filter(Boolean).join(" · ")}</p>}

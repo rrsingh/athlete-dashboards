@@ -203,16 +203,33 @@ button:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--amber)
 .gh-empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; }
 .gh-empty .t { font-size: 13px; color: var(--ink-2); max-width: 26ch; line-height: 1.4; }
 
-/* Performance DNA */
-.dna-keys { display: flex; gap: 14px; font-size: 11.5px; color: var(--ink-2); }
-.dna-keys i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
-.dna-keys b { color: var(--ink); font-weight: 600; margin-left: 3px; }
-.dna-canvas { flex: 1 1 0; min-height: 0; height: 0; width: 100%; display: block; cursor: crosshair; }
-.dna-foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; }
-.dna-form { display: flex; align-items: baseline; gap: 8px; cursor: default; border-radius: 8px; }
-.dna-form .l { font-size: 12px; color: var(--ink-2); }
-.dna-form .v { font-size: clamp(28px, 2.2vw, 38px); line-height: 1; font-weight: 650; letter-spacing: -0.035em; }
-.dna-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; min-width: 0; }
+/* Fitness and form */
+.fm-keys { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 12px; color: var(--ink-2); }
+.fm-keys .d { min-width: 74px; color: var(--ink); }
+.fm-keys i { display: inline-block; width: 12px; height: 3px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+.fm-keys i.fit { background: var(--amber); }
+.fm-keys i.fat { background: var(--red); }
+.fm-keys b { color: var(--ink); font-weight: 600; margin-left: 3px; }
+.fm-plot { flex: 1 1 0; min-height: 0; overflow: hidden; cursor: crosshair; touch-action: pan-y; border-radius: 6px; }
+.fm-plot svg { display: block; }
+.fm-plot text { font-size: 11px; fill: var(--ink-2); font-variant-numeric: tabular-nums; }
+.fm-grid { stroke: var(--line); }
+.fm-zero { stroke: rgb(var(--ink-rgb) / 0.35); }
+.fm-cursor { stroke: rgb(var(--ink-rgb) / 0.4); }
+.fm-line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.fm-line.fit { stroke: var(--amber); stroke-width: 2.5; }
+.fm-line.fat { stroke: var(--red); }
+.fm-dot { stroke: var(--bg); stroke-width: 2; }
+.fm-dot.fit { fill: var(--amber); }
+.fm-dot.fat { fill: var(--red); }
+.fm-fresh { fill: var(--good); }
+.fm-tired { fill: var(--orange); }
+.fm-foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; }
+.fm-form { min-width: 0; }
+.fm-form .l { font-size: 12px; color: var(--ink-2); margin-right: 8px; }
+.fm-form .v { font-size: clamp(24px, 1.8vw, 32px); line-height: 1; font-weight: 650; letter-spacing: -0.035em; }
+.fm-form .why { display: block; margin-top: 4px; font-size: 11.5px; line-height: 1.3; color: var(--ink-2); text-wrap: balance; }
+.fm-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; flex: none; }
 .trend { font-size: 11.5px; color: var(--ink-2); white-space: nowrap; }
 .verdict { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line-2); font-size: 12px; font-weight: 600; white-space: nowrap; }
 .verdict::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: rgb(var(--ink-rgb) / 0.5); }
@@ -308,6 +325,7 @@ button:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--amber)
   .range-note { padding-left: 6px; }
   .widgets { grid-template-columns: minmax(0, 1fr); }
   .widget { height: 340px; }
+  .widget.form { height: 440px; }
   .stat-sub { white-space: normal; }
   .g-sub { max-width: 30ch; }
   .soundwave .w-ico, .ghost .w-ico { display: none; }
