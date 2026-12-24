@@ -56,13 +56,14 @@ Only `pulled_at` is required. Leave out what you do not have.
 | `pulled_at` | the athlete's local date today, YYYY-MM-DD |
 | `name`, `initials` | text, initials up to 3 letters |
 | `accent` | hex colour. Default `#6B93FF` |
-| `tabs` | list of tabs to show: today, strength, race, calendar, workouts, cycling, analyzer, health, nutrition, year, memory, wearables. Leave out for all tabs that have data |
+| `tabs` | list of tabs to show: today, strength, race, calendar, compare, workouts, cycling, analyzer, health, nutrition, year, memory, wearables. Leave out for all tabs that have data |
 | `activity_source` | the app the activities came from: Garmin, Strava, ... |
 | `garmin_device` | Garmin model, if the data comes from one. Adds the attribution Garmin requires |
 | `goals` | list of `{name, short, date, target, best, km, sport, target_ctl, main}`. Times as H:MM:SS. `main: true` on one |
 | `races_done` | list of `{name, date, result, prior, target}`. `prior` is the best time before that race |
 | `phases` | list of `{name, from, to, stored: true}`, only phases from the athlete's plan. Without it the build suggests phases and labels them as suggested |
-| `plan` | list of `{date, sport, title, min, load, status}` from `get_planned_workouts`. Status: planned, completed, skipped, moved |
+| `plan` | list of `{date, sport, title, min, load, status, source, intensity}` from `get_planned_workouts`, or from a plan the athlete gave you. Status: planned, completed, skipped, moved. Use sport `Rest` for a planned rest day. `source`: the coach or app the session comes from. Once one session has a source, every session needs one. `intensity`: easy, moderate or hard, only if the source says so |
+| `plan_sources` | optional list of `{name, main}`, at most 4, in the order to show them. `name` matches `source` in `plan`. `main: true` on the plan the athlete follows: only that one feeds the calendar, the race tab and the totals. Without it the first source is the main one |
 | `checklist` | list of up to 6 short texts |
 | `memory` | list of `{k, t}` from `get_athlete_context`. `k`: goal, pref, note or plan. Leave out anything medical or about other people |
 | `thresholds` | `{lthr_bpm_run, threshold_pace_sec_per_km}`. For runs only |
@@ -78,3 +79,13 @@ The seven power zones are shares of FTP (Coggan): up to 55, 75, 90, 105, 120 and
 Muscle ids: quads, glutes, hamstrings, calves, abs, obliques, lowerBack, lats, traps, chest, shoulders, triceps, biceps, forearms.
 
 `data/background.jpg` (optional) is the athlete's own background photo for the Today dashboard. Keep it under 500 KB.
+
+## Comparing plans
+
+With two or more sources the Today dashboard gets a "Compare plans" tab: up to four weeks side by side, clashes, and planned load against current fitness. `examples/compare-plans/` holds a made-up example: `node build.mjs today examples/compare-plans`.
+
+The template's own rules of thumb are at the top of `lib/compare.mjs`:
+
+- A session without an `intensity` counts as hard from 70 load per hour (30 minutes or longer) or from 150 load in total. The page marks these with an asterisk. Without a load the effort stays unknown and is never flagged.
+- Flagged: two hard days in a row, two hard sessions on one day, one source hard while another says easy or rest, and weeks more than 30% above the load that holds current fitness (7 x CTL).
+- Expected fitness uses the usual 42-day model. It is left out when a session has no load.

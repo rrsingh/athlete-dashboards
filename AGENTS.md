@@ -29,7 +29,8 @@ For **today**:
 2. Your best time at that distance?
 3. Up to six daily habits for the checklist?
 4. Which workout should be the featured one, and may I show the shape of its route? (Positions are removed, the start and end are cut.)
-5. Preferences: initials, accent colour, an own background photo, and which tabs to show? (Strength, Race, Calendar, Workouts, Cycling, Analyzer, Health, Nutrition, Year, Memory, Wearables)
+5. Preferences: initials, accent colour, an own background photo, and which tabs to show? (Strength, Race, Calendar, Compare plans, Workouts, Cycling, Analyzer, Health, Nutrition, Year, Memory, Wearables)
+6. Do you follow more than one coach or training app? Which one is your main plan? (They can paste or upload the other plans. Copy those as written, with their `source`.)
 
 For **year**:
 1. Which name should be on it?
@@ -57,7 +58,7 @@ Write one file per chunk if that is easier: `activities-2026-01.csv`, `activitie
 
 For rides, fill the power, cadence and best power columns from the activity list or `get_activity_detail`, when they are there. Never work out a missing FTP or best power yourself: leave it empty. For a cyclist, pull the last 12 months for **today** too, so that FTP over time has a history.
 
-Other tools for **today**: `get_planned_workouts` (plan), `hevy_get_workouts` (strength sets), `nutrition_targets_get` and `food_log_get` (food), `get_activity_detail` (thresholds, splits).
+Other tools for **today**: `get_planned_workouts` (plan, with a `source` on every session when there is more than one), `hevy_get_workouts` (strength sets), `nutrition_targets_get` and `food_log_get` (food), `get_activity_detail` (thresholds, splits).
 
 ## 4. Build
 
