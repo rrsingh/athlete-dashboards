@@ -31,6 +31,13 @@ export const ACTS = [...ACTIVITIES]
   .map((a) => ({ ...a, di: dayIdx(a.date) }));
 export const RUNS = ACTS.filter((a) => a.sport === "run" && a.distance_km > 0 && a.moving_time_s > 0 && a.avg_pace_s_per_km > 0);
 
+// The page follows the sport with the most hours: a cyclist gets rides where a runner gets runs.
+export const RIDES = ACTS.filter((a) => a.sport === "ride" && a.distance_km > 0 && a.moving_time_s > 0);
+const secsOf = (l) => l.reduce((t, a) => t + (a.moving_time_s ?? 0), 0);
+export const RIDER = secsOf(RIDES) > secsOf(RUNS);
+export const FOCUS = RIDER ? RIDES : RUNS;
+export const powerOf = (a) => a.np_w ?? a.avg_power_w ?? null;
+
 // ---------- load model (Performance DNA) ----------
 const maxHr = Math.max(0, ...ACTS.map((a) => a.max_hr ?? 0));
 export const THRESHOLD_HR = maxHr ? Math.round(0.9 * maxHr) : null;
@@ -75,8 +82,9 @@ const fastest = (km) => RUNS.filter((a) => within(a, km)).sort((x, y) => x.avg_p
 export const FLAGS = (() => {
   const out = new Map();
   const add = (id, f) => { if (id != null) out.set(id, [...(out.get(id) ?? []), f]); };
-  const longest = [...RUNS].sort((a, b) => b.distance_km - a.distance_km)[0];
-  add(longest?.id, "fLongest");
+  const longest = [...FOCUS].sort((a, b) => b.distance_km - a.distance_km)[0];
+  add(longest?.id, RIDER ? "fLongestRide" : "fLongest");
+  if (RIDER) add(RIDES.filter((a) => powerOf(a) != null).sort((a, b) => powerOf(b) - powerOf(a))[0]?.id, "fTopPower");
   add(fastest(10), "fFast10"); add(fastest(5), "fFast5"); add(fastest(21.0975), "fFastHm");
   // "Puls zu hoch": avg HR above the 90th percentile of what this pace usually costs (residual of HR ~ pace)
   const withHr = RUNS.filter((a) => a.avg_hr != null);
@@ -95,11 +103,14 @@ const norm = (vals, invert = false) => {
 };
 export const SCALES = {
   pace: norm(RUNS.map((a) => a.avg_pace_s_per_km), true), // lower pace = harder
+  power: norm(RIDES.map(powerOf)),
+  speed: norm(RIDES.map((a) => a.avg_speed_kmh)),
   hr: norm(ACTS.map((a) => a.avg_hr)),
   dist: norm(ACTS.map((a) => a.distance_km)),
   elev: norm(ACTS.map((a) => (a.elevation_m > 0 ? a.elevation_m : null))),
 };
-const metricOf = (a) => ({ pace: a.sport === "run" ? a.avg_pace_s_per_km : null, hr: a.avg_hr, dist: a.distance_km, elev: a.elevation_m });
+export const METRICS = [...(RIDER ? [...(RIDES.filter((a) => powerOf(a) != null).length >= 3 ? ["power"] : []), "speed"] : ["pace"]), "hr", "dist", "elev"];
+const metricOf = (a) => ({ pace: a.sport === "run" ? a.avg_pace_s_per_km : null, power: powerOf(a), speed: a.avg_speed_kmh, hr: a.avg_hr, dist: a.distance_km, elev: a.elevation_m });
 export const STARS = (() => {
   const maxKm = Math.max(1, ...ACTS.map((a) => a.distance_km ?? 0));
   const loadHi = pct(ACTS.map(loadOf), 0.95) || 1;
@@ -141,7 +152,7 @@ export const BUSIEST = [...MONTHS].sort((a, b) => b.n - a.n)[0];
 export const WEEKS = (() => {
   const nFull = Math.floor(N_DAYS / 7); // a trailing partial week is not classified
   const wk = Array.from({ length: Math.ceil(N_DAYS / 7) }, (_, i) => ({ i, km: 0, n: 0, full: i < nFull, streak: false, drop: false }));
-  for (const a of RUNS) { const w = wk[Math.floor(a.di / 7)]; if (w) { w.km += a.distance_km; w.n++; } }
+  for (const a of FOCUS) { const w = wk[Math.floor(a.di / 7)]; if (w) { w.km += a.distance_km; w.n++; } }
   const full = wk.filter((w) => w.full);
   const med = median(full.map((w) => w.km)) ?? 0;
   const blocks = (test, minLen, key) => {
@@ -158,11 +169,20 @@ export const WEEKS = (() => {
   let best = null;
   for (let i = 0; i + 4 <= full.length; i++) { const km = full.slice(i, i + 4).reduce((t, w) => t + w.km, 0); if (!best || km > best.km) best = { from: i, to: i + 3, km }; }
   const months = MONTHS.map((mo) => {
-    const rs = RUNS.filter((a) => a.di >= mo.start && a.di < mo.end);
+    const rs = FOCUS.filter((a) => a.di >= mo.start && a.di < mo.end);
     return { ...mo, days: new Set(rs.map((a) => a.di)).size, km: rs.reduce((t, a) => t + a.distance_km, 0), span: mo.end - mo.start };
   }).filter((mo) => mo.span >= 28);
   const consistent = [...months].sort((a, b) => b.days / b.span - a.days / a.span || b.km - a.km)[0] ?? null;
   return { wk, med, streaks, drops, best, consistent, weekStart: (i) => isoOfDay(i * 7), weekEnd: (i) => isoOfDay(Math.min(N_DAYS - 1, i * 7 + 6)) };
+})();
+
+// ---------- power (riders) ----------
+// The best effort per duration in the whole period, and in its first 90 days.
+export const POWER = (() => {
+  const best = (l, k) => l.reduce((m, a) => (a.best_w?.[k] != null && (!m || a.best_w[k] > m.w) ? { w: a.best_w[k], a } : m), null);
+  const rows = (META.bests ?? []).map((label, k) => ({ label, top: best(RIDES, k), first: best(RIDES.filter((a) => a.di < 90), k) })).filter((r) => r.top);
+  const ftp = (META.ftp ?? []).map((f) => ({ ...f, di: dayIdx(f.date) }));
+  return rows.length || ftp.length ? { rows, ftp } : null;
 })();
 
 export const haversineM = (a, b) => {

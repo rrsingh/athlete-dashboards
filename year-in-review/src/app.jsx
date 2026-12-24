@@ -9,6 +9,8 @@ import { LANG, T, dayOf, fmt, fmtDate, fmtDur, fmtHM, fmtPace } from "./i18n.js"
 import { CountUp, ICON, Icon, Rows, TipProvider, useTip } from "./ui.jsx";
 import { Galaxy } from "./galaxy.jsx";
 import { Ghost } from "./ghost.jsx";
+import { RIDER } from "./data.js";
+import { Power } from "./power.jsx";
 import { Dna } from "./dna.jsx";
 import { Soundwave } from "./soundwave.jsx";
 import { Cinema } from "./cinema.jsx";
@@ -57,6 +59,9 @@ function App() {
     a.moving_time_s != null && { k: T.time, v: fmtDur(a.moving_time_s) },
     a.avg_pace_s_per_km != null && { k: T.pace, v: fmtPace(a.avg_pace_s_per_km) },
     a.avg_speed_kmh != null && { k: T.speed, v: `${fmt(a.avg_speed_kmh, 1)} km/h` },
+    a.np_w != null && { k: T.np, v: `${fmt(a.np_w)} W` },
+    a.avg_power_w != null && { k: T.power, v: `${fmt(a.avg_power_w)} W` },
+    a.cadence_rpm != null && { k: T.cadence, v: `${fmt(a.cadence_rpm)} rpm` },
     a.avg_hr != null && { k: T.hr, v: `${fmt(a.avg_hr)} bpm` },
     a.max_hr != null && { k: T.maxHr, v: `${fmt(a.max_hr)} bpm` },
     a.elevation_m != null && { k: T.elev, v: `${fmt(a.elevation_m)} m` },
@@ -116,7 +121,7 @@ function App() {
         <Galaxy i={3} photo={photo} />
 
         <div className="widgets">
-          <Ghost i={4} />
+          {RIDER ? <Power i={4} /> : <Ghost i={4} />}
           <Dna i={5} />
           <Soundwave i={6} />
         </div>

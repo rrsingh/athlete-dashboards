@@ -319,3 +319,20 @@ button:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--amber)
 
 .name-edit { outline: none; cursor: text; }
 .demo-note { margin: 28px 0 8px; text-align: center; font-size: 12px; color: rgb(var(--ink-rgb) / 0.4); }
+
+/* Power, shown to riders in place of Ghost Mode */
+.pw-top { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+.pw-ftp { font-size: clamp(28px, 2.3vw, 40px); line-height: 1; font-weight: 650; letter-spacing: -0.035em; color: var(--orange); white-space: nowrap; }
+.pw-ftp .u { font-size: 0.45em; font-weight: 500; color: var(--ink-3); margin-left: 6px; letter-spacing: 0; }
+.pw-sub { font-size: 11.5px; color: var(--ink-3); }
+.pw-rows { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-evenly; }
+.pw-row { display: grid; grid-template-columns: 46px 1fr 58px; align-items: center; gap: 10px; font-size: 12.5px; color: var(--ink-2); cursor: default; border-radius: 6px; }
+.pw-row b { color: var(--ink); font-weight: 600; text-align: right; }
+.pw-bar { position: relative; height: 8px; border-radius: 4px; background: rgb(var(--ink-rgb) / 0.08); }
+.pw-bar i { position: absolute; inset: 0 auto 0 0; border-radius: 4px; background: color-mix(in srgb, var(--bg) 58%, rgb(var(--ink-rgb))); }
+.pw-bar i.gain { background: var(--grad); }
+.pw-row.ride { grid-template-columns: minmax(0, 1fr) auto; }
+.pw-row.ride small { display: block; font-size: 11px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pw-key { display: flex; gap: 14px; font-size: 11.5px; color: var(--ink-3); }
+.pw-key i { display: inline-block; width: 10px; height: 8px; border-radius: 3px; margin-right: 6px; background: color-mix(in srgb, var(--bg) 58%, rgb(var(--ink-rgb))); }
+.pw-key i.gain { background: var(--grad); }
