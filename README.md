@@ -1,6 +1,6 @@
 # Athlete dashboards
 
-Two dashboards your AI fills with your own training data: **Today** (readiness, race plan, workouts, health) and **Year in review**.
+Two dashboards your AI fills with your own training data: **Today** (readiness, race plan, workouts, cycling power, health) and **Year in review**.
 
 **There is no athlete data in this repository.** It holds the design and the code. The numbers come from your own [athletedata](https://athletedata.health) connection when your AI builds the page, and they stay in the `data/` and `dist/` folders, which git ignores.
 
@@ -21,6 +21,15 @@ node build.mjs today    # dist/today.html
 node build.mjs year     # dist/year-in-review.html
 ```
 
+To see the pages with made-up data first, run `node sample/make.mjs power` (or `no-power`, or `run`), then:
+
+```
+node build.mjs today dist/sample-power
+node build.mjs year dist/sample-power
+```
+
+`node --test test/*.test.mjs` runs the checks.
+
 Node 18 or newer. No install step, no network, no tracking.
 
 ## Privacy
@@ -29,4 +38,8 @@ Your built page contains your training and health data. Keep it on your computer
 
 ## Credits
 
-Background photos from Unsplash: Daniel Lerman, Ilia Bronskiy, Jordan Self, Elvis Gomez. App logos belong to their owners and only show which apps an athlete connected. `year-in-review/app.bundle.js` is built from `year-in-review/src` and contains React (MIT).
+Background photos from Unsplash: Daniel Lerman, Ilia Bronskiy, Jordan Self, Elvis Gomez. App logos belong to their owners and only show which apps an athlete connected. `year-in-review/app.bundle.js` is built from `year-in-review/src` and contains React (MIT). After a change in `src`, build it again with esbuild, with react and react-dom 19.2.3 installed:
+
+```
+esbuild year-in-review/src/app.jsx --bundle --minify --jsx=automatic --define:process.env.NODE_ENV='"production"' --outfile=year-in-review/app.bundle.js
+```

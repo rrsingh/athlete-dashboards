@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { T, fmt, fmtDM, fmtDayShort, fmtPaceRaw, monthLong, monthShort } from "./i18n.js";
-import { RUNS, SCALES, WEEKS, loadOf } from "./data.js";
+import { FOCUS, METRICS, RIDER, SCALES, WEEKS, loadOf, powerOf } from "./data.js";
 import { REDUCED, mix, rgba, theme } from "./theme.js";
 import { CountUp, ICON, Icon, Rows, Seg, WHead, useCanvasLoop, useTip, useTipApi } from "./ui.jsx";
 
-const BARS = RUNS.map((a) => ({ a, w: Math.floor(a.di / 7), wk: WEEKS.wk[Math.floor(a.di / 7)] }));
-const TOTAL_KM = RUNS.reduce((t, a) => t + a.distance_km, 0);
-const LONGEST = [...RUNS].sort((a, b) => b.distance_km - a.distance_km)[0] ?? null;
+const BARS = FOCUS.map((a) => ({ a, w: Math.floor(a.di / 7), wk: WEEKS.wk[Math.floor(a.di / 7)] }));
+const TOTAL_KM = FOCUS.reduce((t, a) => t + a.distance_km, 0);
+const LONGEST = [...FOCUS].sort((a, b) => b.distance_km - a.distance_km)[0] ?? null;
+const tempo = (a) => (RIDER ? { k: T.speed, v: `${fmt(a.avg_speed_kmh, 1)} km/h` } : { k: T.pace, v: `${fmtPaceRaw(a.avg_pace_s_per_km)} /km` });
 const GAP = 12;
 // a drop-off sits between two bars: before the first run after the drop's last week
 const DROP_AT = WEEKS.drops.map((d) => ({ d, idx: BARS.findIndex((b) => b.w > d.to) })).map((x) => ({ ...x, idx: x.idx < 0 ? BARS.length : x.idx }));
@@ -18,7 +19,7 @@ function insights() {
   if (best) out.push(T.sBest(fmtDM(weekStart(best.from)), fmtDM(weekEnd(best.to)), fmt(best.km)));
   const worst = [...drops].sort((a, b) => b.len - a.len || a.km - b.km)[0];
   out.push(worst ? T.sDropI(worst.len, fmtDM(weekStart(worst.from)), fmtDM(weekEnd(worst.to)), fmt(worst.km / worst.len), fmt(med)) : T.sNoDrop(fmt(med)));
-  if (consistent) out.push(T.sConsistent(monthLong(consistent.y, consistent.m), fmt(consistent.days), fmt(consistent.km)));
+  if (consistent) out.push((RIDER ? T.sConsistentRide : T.sConsistent)(monthLong(consistent.y, consistent.m), fmt(consistent.days), fmt(consistent.km)));
   return out;
 }
 
@@ -38,7 +39,7 @@ export function Soundwave({ i }) {
   const tone = (a) => {
     const ac = S.ac; if (!ac || !S.sound) return;
     const now = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
-    o.type = "sine"; o.frequency.value = 196 * 2 ** ((SCALES.pace.t(a.avg_pace_s_per_km) ?? 0.5) * 2); // faster = higher
+    o.type = "sine"; o.frequency.value = 196 * 2 ** (((RIDER ? SCALES[METRICS[0]].t(METRICS[0] === "power" ? powerOf(a) : a.avg_speed_kmh) : SCALES.pace.t(a.avg_pace_s_per_km)) ?? 0.5) * 2); // harder = higher
     const vol = 0.03 + 0.13 * Math.min(1, a.distance_km / 30); // longer = louder
     g.gain.setValueAtTime(0.0001, now); g.gain.exponentialRampToValueAtTime(vol, now + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, now + 0.24);
     o.connect(g); g.connect(ac.destination); o.start(now); o.stop(now + 0.26);
@@ -117,8 +118,9 @@ export function Soundwave({ i }) {
     S.hover = k;
     if (k < 0) { tip.hide(); return; }
     const b = BARS[k], a = b.a, l = loadOf(a);
-    tip.show(<Rows title={`${a.name ?? T.sport.run} · ${fmtDayShort(a.date)}`} rows={[
-      { k: T.distance, v: `${fmt(a.distance_km, 1)} km` }, { k: T.pace, v: `${fmtPaceRaw(a.avg_pace_s_per_km)} /km` },
+    tip.show(<Rows title={`${a.name ?? T.sport[a.sport]} · ${fmtDayShort(a.date)}`} rows={[
+      { k: T.distance, v: `${fmt(a.distance_km, 1)} km` }, tempo(a),
+      powerOf(a) != null && { k: T.power, v: `${fmt(powerOf(a))} W` },
       a.avg_hr != null && { k: T.hr, v: `${fmt(a.avg_hr)} bpm` }, l != null && { k: T.load, v: fmt(l) },
     ]} foot={b.wk ? `${T.sWeek}: ${fmt(b.wk.km)} km · ${T.sMedian} ${fmt(WEEKS.med)} km${b.wk.streak ? ` · ${T.sStreak}` : b.wk.drop ? ` · ${T.sDrop}` : ""}` : null} />, e.clientX, e.clientY);
   };
@@ -133,7 +135,7 @@ export function Soundwave({ i }) {
       </WHead>
       <div className="sw-top">
         <span className="sw-km"><CountUp value={TOTAL_KM} delay={700} className="num" /><span className="u">km</span></span>
-        <span className="sw-sub">{T.sSub}</span>
+        <span className="sw-sub">{RIDER ? T.sSubRide : T.sSub}</span>
       </div>
       <div className="sw-stage">
         <canvas ref={cv} className="sw-canvas" onMouseMove={onMove} onMouseLeave={onLeave} aria-label={T.sTitle} />
@@ -144,10 +146,10 @@ export function Soundwave({ i }) {
         )}
       </div>
       <div className="sw-foot num">
-        <div><span className="l">{T.sRuns}</span><b>{fmt(RUNS.length)}</b></div>
+        <div><span className="l">{RIDER ? T.sRides : T.sRuns}</span><b>{fmt(FOCUS.length)}</b></div>
         <button type="button" className={"btn sm" + (showIns ? " on" : "")} onClick={() => setShowIns((v) => !v)} {...bind(T.sInsTip)}>{T.sInsights}</button>
-        <div className="r" tabIndex={0} {...(LONGEST ? bind(<Rows title={`${LONGEST.name ?? T.sport.run} · ${fmtDayShort(LONGEST.date)}`} rows={[{ k: T.distance, v: `${fmt(LONGEST.distance_km, 2)} km` }, { k: T.pace, v: `${fmtPaceRaw(LONGEST.avg_pace_s_per_km)} /km` }]} />) : {})}>
-          <span className="l">{T.sLongest}</span><b>{LONGEST ? `${fmt(LONGEST.distance_km, 1)} km` : "–"}</b>
+        <div className="r" tabIndex={0} {...(LONGEST ? bind(<Rows title={`${LONGEST.name ?? T.sport[LONGEST.sport]} · ${fmtDayShort(LONGEST.date)}`} rows={[{ k: T.distance, v: `${fmt(LONGEST.distance_km, 2)} km` }, tempo(LONGEST)]} />) : {})}>
+          <span className="l">{RIDER ? T.sLongestRide : T.sLongest}</span><b>{LONGEST ? `${fmt(LONGEST.distance_km, 1)} km` : "–"}</b>
         </div>
       </div>
     </section>

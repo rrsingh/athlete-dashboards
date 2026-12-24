@@ -1,17 +1,18 @@
 import { useRef, useState } from "react";
 import { T, fmt, fmtDayShort, fmtPaceRaw, monthShort } from "./i18n.js";
-import { ACTS, BUSIEST, FLAGS, MONTHS, N_DAYS, SCALES, STARS, rng } from "./data.js";
+import { ACTS, BUSIEST, FLAGS, METRICS, MONTHS, N_DAYS, RIDER, SCALES, STARS, powerOf, rng } from "./data.js";
 import { REDUCED, mix, ramp, rgba, theme } from "./theme.js";
 import { ICON, Icon, Seg, useCanvasLoop, useTip } from "./ui.jsx";
 
 const TAU = Math.PI * 2;
-const METRICS = ["pace", "hr", "dist", "elev"];
 const DUST = (() => { const r = rng(7); return Array.from({ length: 400 }, () => ({ x: r(), y: r(), s: 0.5 + r() * 1.1, ph: r() * TAU, sp: 0.35 + r() * 1.3, a: 0.12 + r() * 0.4, z: 0.2 + r() * 0.5 })); })();
 
 const legendEnds = (m) => {
   const s = SCALES[m];
   if (s.lo == null) return ["–", "–"];
   if (m === "pace") return [fmtPaceRaw(s.hi), `${fmtPaceRaw(s.lo)} /km`];
+  if (m === "power") return [fmt(s.lo), `${fmt(s.hi)} W`];
+  if (m === "speed") return [fmt(s.lo, 1), `${fmt(s.hi, 1)} km/h`];
   if (m === "hr") return [fmt(s.lo), `${fmt(s.hi)} bpm`];
   if (m === "dist") return [fmt(s.lo), `${fmt(s.hi)} km`];
   return [fmt(s.lo), `${fmt(s.hi)} m`];
@@ -20,7 +21,7 @@ const legendEnds = (m) => {
 export function Galaxy({ photo, i }) {
   const bind = useTip();
   const cv = useRef(null);
-  const [metric, setMetric] = useState("pace");
+  const [metric, setMetric] = useState(METRICS[0]);
   const [hov, setHov] = useState(null); // { i, ax, ay, right, up }
   const S = useRef({ mx: 0, my: 0, tx: 0, ty: 0, hov: -1, anchor: null, W: 0, H: 0, neb: null, nebKey: "" }).current;
 
@@ -142,11 +143,11 @@ export function Galaxy({ photo, i }) {
         </div>
       )}
       {photo && <div className="g-shade" />}
-      <canvas ref={cv} className="g-canvas" onPointerMove={onMove} onPointerLeave={onLeave} onPointerDown={onMove} aria-label={T.gTitle} />
+      <canvas ref={cv} className="g-canvas" onPointerMove={onMove} onPointerLeave={onLeave} onPointerDown={onMove} aria-label={RIDER ? T.gTitleRide : T.gTitle} />
       <div className="g-head">
         <span className="w-ico"><Icon d={ICON.star} /></span>
         <div>
-          <div className="g-title">{T.gTitle}</div>
+          <div className="g-title">{RIDER ? T.gTitleRide : T.gTitle}</div>
           <div className="g-sub num">{T.gSub(fmt(ACTS.length))}</div>
         </div>
       </div>
@@ -167,6 +168,7 @@ export function Galaxy({ photo, i }) {
             {[fmtDayShort(a.date),
               a.distance_km != null && `${fmt(a.distance_km, 1)} km`,
               a.avg_pace_s_per_km != null ? `${fmtPaceRaw(a.avg_pace_s_per_km)} /km` : a.avg_speed_kmh != null ? `${fmt(a.avg_speed_kmh, 1)} km/h` : a.distance_km == null && a.moving_time_s != null ? `${fmt(a.moving_time_s / 60)} min` : null,
+              powerOf(a) != null && `${fmt(powerOf(a))} W`,
               a.avg_hr != null && `${fmt(a.avg_hr)} bpm`,
               metric === "elev" && a.elevation_m != null && `${fmt(a.elevation_m)} m`,
             ].filter(Boolean).join(" · ")}

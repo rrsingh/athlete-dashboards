@@ -4,7 +4,7 @@ All files go in `data/`. CSV files have a header row and use a comma. Put quotes
 
 ## activities.csv (required)
 
-`date,sport,name,minutes,km,avg_hr,max_hr,elevation_m,load,start_time,splits`
+`date,sport,name,minutes,km,avg_hr,max_hr,elevation_m,load,start_time,splits,avg_power,np,avg_cadence,best_5s,best_1min,best_5min,best_20min,best_60min,power_zones`
 
 | Column | Format |
 |---|---|
@@ -18,6 +18,12 @@ All files go in `data/`. CSV files have a header row and use a comma. Put quotes
 | `load` | training load from the app, if it has one |
 | `start_time` | local time, HH:MM |
 | `splits` | runs only, optional: seconds per km, separated by a vertical bar |
+| `avg_power`, `np` | rides only: average and normalised power in watts, from a power meter or smart trainer. Leave empty when the app only estimated the power (Strava: `device_watts` is false) |
+| `avg_cadence` | rides only: average cadence in rpm |
+| `best_5s`, `best_1min`, `best_5min`, `best_20min`, `best_60min` | rides only: the highest average power in watts held for that long inside the ride |
+| `power_zones` | rides only: seconds in Z1 to Z7, seven numbers separated by a vertical bar. Leave empty if the app uses other zones |
+
+A ride without a power meter needs none of the power columns. It still counts for distance, time, speed, heart rate and cadence, and is left out of every power number.
 
 ## daily.csv (today only)
 
@@ -39,7 +45,7 @@ Sleep stages come from the sleep tools, stress and body battery from the wearabl
 
 ## stream.csv (today only, optional)
 
-`sec,hr,pace,elev,km,lat,lng` with one row every 30 to 60 seconds. `sec` is required and counts from the start. `pace` is seconds per km. Include `lat` and `lng` only if the athlete said yes. The build turns them into a shape without positions and cuts 500 m at both ends.
+`sec,hr,pace,speed,elev,km,power,cadence,lat,lng` with one row every 30 to 60 seconds. `sec` is required and counts from the start. `pace` is seconds per km. For a ride, use `speed` in km/h instead, with `power` in watts and `cadence` in rpm. Include `lat` and `lng` only if the athlete said yes. The build turns them into a shape without positions and cuts 500 m at both ends.
 
 ## profile.json (required)
 
@@ -50,7 +56,7 @@ Only `pulled_at` is required. Leave out what you do not have.
 | `pulled_at` | the athlete's local date today, YYYY-MM-DD |
 | `name`, `initials` | text, initials up to 3 letters |
 | `accent` | hex colour. Default `#6B93FF` |
-| `tabs` | list of tabs to show: today, strength, race, calendar, workouts, analyzer, health, nutrition, year, memory, wearables. Leave out for all tabs that have data |
+| `tabs` | list of tabs to show: today, strength, race, calendar, workouts, cycling, analyzer, health, nutrition, year, memory, wearables. Leave out for all tabs that have data |
 | `activity_source` | the app the activities came from: Garmin, Strava, ... |
 | `garmin_device` | Garmin model, if the data comes from one. Adds the attribution Garmin requires |
 | `goals` | list of `{name, short, date, target, best, km, sport, target_ctl, main}`. Times as H:MM:SS. `main: true` on one |
@@ -59,12 +65,15 @@ Only `pulled_at` is required. Leave out what you do not have.
 | `plan` | list of `{date, sport, title, min, load, status}` from `get_planned_workouts`. Status: planned, completed, skipped, moved |
 | `checklist` | list of up to 6 short texts |
 | `memory` | list of `{k, t}` from `get_athlete_context`. `k`: goal, pref, note or plan. Leave out anything medical or about other people |
-| `thresholds` | `{lthr_bpm_run, threshold_pace_sec_per_km}` |
+| `thresholds` | `{lthr_bpm_run, threshold_pace_sec_per_km}`. For runs only |
+| `ftp_history` | list of `{date, watts, source}`, one entry each time the FTP changed. The latest one sets the power zones |
 | `integrations` | list of `{id, name, state, days, first, last, what}` from `get_connection_status` and `get_data_coverage`. `id` such as garmin, strava, apple_health, intervals, wahoo, trainingpeaks |
 | `devices` | list of `{name, what}` |
 | `strength` | `{sessions, next}`. Session: `{date, title, exercises: [{name, muscles, sets: [[reps, kg]]}]}`. Next: `{title, when, min, exercises: [[name, prescription]]}` |
 | `nutrition` | `{targets, days, meals_today, sources}`. Targets and days: `kcal, protein, carbs, fat`, days also `date`. Meals also `name`. Sources: `{app: number of logs}` |
 | `featured_workout` | `{date, name, sec}` for the workout in `stream.csv` |
+
+The seven power zones are shares of FTP (Coggan): up to 55, 75, 90, 105, 120 and 150 percent, and above. The page also draws an FTP estimate, 95 percent of the best 20 minutes in the six weeks before, and labels it as an estimate. Heart rate drift on a ride is only shown when the effort was steady.
 
 Muscle ids: quads, glutes, hamstrings, calves, abs, obliques, lowerBack, lats, traps, chest, shoulders, triceps, biceps, forearms.
 

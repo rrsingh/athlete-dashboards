@@ -29,12 +29,16 @@ For **today**:
 2. Your best time at that distance?
 3. Up to six daily habits for the checklist?
 4. Which workout should be the featured one, and may I show the shape of its route? (Positions are removed, the start and end are cut.)
-5. Preferences: initials, accent colour, an own background photo, and which tabs to show? (Strength, Race, Calendar, Workouts, Analyzer, Health, Nutrition, Year, Memory, Wearables)
+5. Preferences: initials, accent colour, an own background photo, and which tabs to show? (Strength, Race, Calendar, Workouts, Cycling, Analyzer, Health, Nutrition, Year, Memory, Wearables)
 
 For **year**:
 1. Which name should be on it?
 2. Did any session go unrecorded that should count? (Only add it with a date, sport and duration from the athlete.)
 3. Is there a workout whose name should not be shown?
+
+If the athlete rides, also ask:
+1. Do you ride with a power meter or smart trainer? If not, leave all power columns empty.
+2. Your current FTP, and earlier values with dates? (Offer what you found.)
 
 "Skip" is a fine answer. Leave that field out. Do not pull activities before the athlete has replied.
 
@@ -50,6 +54,8 @@ For **year**:
 **Get every page.** Ask month by month with `limit` at most 500 (a higher number is refused), and continue while the tool says there is more (`truncated`, `next_cursor`, `page_count`). A round number such as 30, 100 or 200 rows usually means the list was cut. Check that the first and last date are the ones you asked for.
 
 Write one file per chunk if that is easier: `activities-2026-01.csv`, `activities-2026-02.csv`. All of them are read. If a tool result was saved to a file, convert it with a small script outside this folder instead of typing the rows.
+
+For rides, fill the power, cadence and best power columns from the activity list or `get_activity_detail`, when they are there. Never work out a missing FTP or best power yourself: leave it empty. For a cyclist, pull the last 12 months for **today** too, so that FTP over time has a history.
 
 Other tools for **today**: `get_planned_workouts` (plan), `hevy_get_workouts` (strength sets), `nutrition_targets_get` and `food_log_get` (food), `get_activity_detail` (thresholds, splits).
 

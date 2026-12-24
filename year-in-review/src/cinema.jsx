@@ -1,7 +1,7 @@
 /* global META */
 import { useEffect, useRef, useState } from "react";
 import { T, fmt, fmtDate } from "./i18n.js";
-import { ACTS, STARS, rng } from "./data.js";
+import { METRICS, RIDER, ACTS, STARS, rng } from "./data.js";
 import { DEFAULT, hex, mix, ramp, rgba, setTheme, theme } from "./theme.js";
 import { ICON, Icon, WHead, useTip } from "./ui.jsx";
 
@@ -110,14 +110,14 @@ function drawPoster(photo, sum) {
   const cy = H * 0.6;
   x.globalCompositeOperation = "lighter";
   for (const st of STARS) {
-    const px = 70 + st.xN * (W - 140), py = cy + st.yN * 190, col = st.m.pace == null ? mix(th.ink, th.bg, 0.4) : ramp(st.m.pace), r = st.r * (2.4 + 3 * st.glow);
+    const px = 70 + st.xN * (W - 140), py = cy + st.yN * 190, col = st.m[METRICS[0]] == null ? mix(th.ink, th.bg, 0.4) : ramp(st.m[METRICS[0]]), r = st.r * (2.4 + 3 * st.glow);
     const gr = x.createRadialGradient(px, py, 0, px, py, r); gr.addColorStop(0, rgba(col, 0.1 + 0.26 * st.glow)); gr.addColorStop(1, rgba(col, 0));
     x.fillStyle = gr; x.beginPath(); x.arc(px, py, r, 0, 7); x.fill();
   }
   x.globalCompositeOperation = "source-over";
   for (const st of STARS) {
     const px = 70 + st.xN * (W - 140), py = cy + st.yN * 190;
-    x.fillStyle = st.m.pace == null ? rgba(th.ink, 0.3) : rgba(mix(ramp(st.m.pace), [255, 255, 255], 0.2 + 0.4 * st.glow), 0.9);
+    x.fillStyle = st.m[METRICS[0]] == null ? rgba(th.ink, 0.3) : rgba(mix(ramp(st.m[METRICS[0]]), [255, 255, 255], 0.2 + 0.4 * st.glow), 0.9);
     x.beginPath(); x.arc(px, py, st.r * 0.95, 0, 7); x.fill();
   }
   // total km + name
@@ -180,7 +180,7 @@ export function Cinema({ open, onClose, photo, setPhoto, sum }) {
         onChange={(e) => { take(e.target.files?.[0]); e.target.value = ""; }} />
       <button type="button" className={"cin-drop" + (over ? " over" : "") + (photo ? " has" : "")} onClick={() => input.current?.click()}
         onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)}
-        onDrop={(e) => { e.preventDefault(); setOver(false); take(e.dataTransfer.files?.[0]); }} {...bind(T.cPickTip)}>
+        onDrop={(e) => { e.preventDefault(); setOver(false); take(e.dataTransfer.files?.[0]); }} {...bind(RIDER ? T.cPickTip.replace("Run", "Ride") : T.cPickTip)}>
         {photo && <img src={photo.url} alt="" style={{ objectPosition: `${photo.fx * 100}% ${photo.fy * 100}%` }} />}
         <span className="cin-cta">
           <Icon d={ICON.image} />
