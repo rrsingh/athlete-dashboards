@@ -80,12 +80,13 @@ Muscle ids: quads, glutes, hamstrings, calves, abs, obliques, lowerBack, lats, t
 
 `data/background.jpg` (optional) is the athlete's own background photo for the Today dashboard. Keep it under 500 KB.
 
-## Comparing plans
+## Checking and comparing plans
 
-With two or more sources the Today dashboard gets a "Compare plans" tab: up to four weeks side by side, clashes, and planned load against current fitness. `examples/compare-plans/` holds a made-up example: `node build.mjs today examples/compare-plans`.
+With planned sessions in the current week or later, the Today dashboard gets a "Plan check" tab: up to four weeks ahead, clashes, and planned load against current fitness. With two or more sources it is called "Compare plans" and shows them side by side. `examples/compare-plans/` holds a made-up example: `node build.mjs today examples/compare-plans`.
 
 The template's own rules of thumb are at the top of `lib/compare.mjs`:
 
-- A session without an `intensity` counts as hard from 70 load per hour (30 minutes or longer) or from 150 load in total. The page marks these with an asterisk. Without a load the effort stays unknown and is never flagged.
+- A ride, run or swim without an `intensity` counts as hard from 70 load per hour (30 minutes or longer) or from 150 load in total. The page marks these with an asterisk. Without a load, and for strength and other sports, the effort stays unknown and is never flagged as hard.
 - Flagged: two hard days in a row, two hard sessions on one day, one source hard while another says easy or rest, and weeks more than 30% above the load that holds current fitness (7 x CTL).
 - Expected fitness uses the usual 42-day model. It is left out when a session has no load.
+- Without a `ctl` in `daily.csv`, current fitness is estimated from the load of the sessions in `activities.csv`. That needs 120 days of history, and the page calls it an estimate.
