@@ -29,7 +29,8 @@ For **today**:
 2. Your best time at that distance?
 3. Up to six daily habits for the checklist?
 4. Which workout should be the featured one, and may I show the shape of its route? (Positions are removed, the start and end are cut.)
-5. Preferences: initials, accent colour, an own background photo, and which tabs to show? (Strength, Race, Calendar, Workouts, Analyzer, Health, Nutrition, Year, Memory, Wearables)
+5. Preferences: initials, accent colour, an own background photo, and which tabs to show? (Strength, Race, Calendar, Compare plans, Workouts, Analyzer, Health, Nutrition, Year, Memory, Wearables)
+6. Do you follow more than one coach or training app? Which one is your main plan? (They can paste or upload the other plans. Copy those as written, with their `source`.)
 
 For **year**:
 1. Which name should be on it?
@@ -51,7 +52,7 @@ For **year**:
 
 Write one file per chunk if that is easier: `activities-2026-01.csv`, `activities-2026-02.csv`. All of them are read. If a tool result was saved to a file, convert it with a small script outside this folder instead of typing the rows.
 
-Other tools for **today**: `get_planned_workouts` (plan), `hevy_get_workouts` (strength sets), `nutrition_targets_get` and `food_log_get` (food), `get_activity_detail` (thresholds, splits).
+Other tools for **today**: `get_planned_workouts` (plan, with a `source` on every session when there is more than one), `hevy_get_workouts` (strength sets), `nutrition_targets_get` and `food_log_get` (food), `get_activity_detail` (thresholds, splits).
 
 ## 4. Build
 
