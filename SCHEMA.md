@@ -60,6 +60,7 @@ Only `pulled_at` is required. Leave out what you do not have.
 | `accent` | hex colour. Default `#6B93FF` |
 | `tabs` | list of tabs to show: today, strength, race, calendar, compare, workouts, cycling, analyzer, health, nutrition, year, memory, wearables. Leave out for all tabs that have data |
 | `activity_source` | the app the activities came from: Garmin, Strava, ... |
+| `data_source` | the service the data was pulled from, named in the footer and on the cards. Default `athletedata` |
 | `garmin_device` | Garmin model, if the data comes from one. Adds the attribution Garmin requires |
 | `goals` | list of `{name, short, date, target, best, km, sport, target_ctl, main}`. Times as H:MM:SS. `main: true` on one |
 | `races_done` | list of `{name, date, result, prior, target}`. `prior` is the best time before that race |
